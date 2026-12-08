@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Хуулийн Толь — Энгийн Хэллэг</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --ink: #132238;
+      --muted: #5C677D;
+      --gold: #B6935B;
+      --gold-soft: rgba(182, 147, 91, 0.12);
+      --border: rgba(19, 34, 56, 0.10);
+      --ok: #1E5631;
+      --ok-bg: rgba(30, 86, 49, 0.08);
+      --bad: #8B2635;
+      --bad-bg: rgba(139, 38, 53, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      padding: 20px 16px 36px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+
+    .brand {
+      font-weight: 600;
+      color: var(--ink);
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 1.4px;
+    }
+
+    .score-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.35s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(19, 34, 56, 0.04);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .quote-box {
+      border-left: 2px solid var(--gold);
+      padding: 4px 0 4px 14px;
+      margin-bottom: 18px;
+    }
+
+    .quote-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .prompt {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 14.5px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: #FCFBF8;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .verdict {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .verdict.ok { color: var(--ok); }
+    .verdict.bad { color: var(--bad); }
+
+    .explain {
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .next-btn {
+      width: 100%;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+    }
+
+    .next-btn:hover {
+      opacity: 0.94;
+    }
+
+    .summary-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .summary-score {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 10px 0 12px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="brand">Хуулийн Толь</span>
+      <span id="counter">Кейс 1 / 10</span>
+      <span class="score-pill" id="score">0 оноо</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="card" id="game-card"></div>
+
+    <div class="footer-note">
+      Энэхүү мини-тоглоом нь хуулийн албан хэллэгийг энгийн хэлэнд буулгах боловсролын зорилготой бөгөөд албан ёсны хууль зүйн зөвлөгөөг орлохгүй.
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const CASES = [
+      {
+        source: "Иргэний хууль • Алданги",
+        legal: "Хугацаа хэтрүүлсэн тал нь хоног тутамд гүйцэтгээгүй үүргийн үнийн дүнгийн 0.5 хувиас хэтрэхгүй хэмжээгээр алданги төлнө.",
+        options: [
+          "Төлбөрөө хоцроовол өдөр бүр торгууль бодогдоно, гэхдээ хоногт 0.5%-иас хэтрэхгүй.",
+          "Төлбөрөө нэг удаа хоцроовол нийт үнийн дүнгийн 50%-ийг шууд төлнө.",
+          "Төлбөрийг хэдэн ч сар хоцроосон нэмэлт мөнгө бодохгүй."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Төлбөрөө хугацаанд нь төлөөгүй бол хоног бүрийн торгуулийн дээд хязгаар нь 0.5% байна. Үүнээс өндөр хувь бичсэн гэрээний заалт хууль зөрчсөн тул маргаан үүсдэг."
+      },
+      {
+        source: "Иргэний хууль • Түрээсийн гэрээ цуцлах",
+        legal: "Хугацаагүй байгуулсан эд хөрөнгө хөлслөх гэрээг үл хөдлөх эд хөрөнгийн хувьд гурван сарын өмнө мэдэгдэж цуцална.",
+        options: [
+          "Хугацаа заагаагүй түрээсийн байрнаас ‘Маргааш нүү’ гэж хөөхгүй, 3 сарын өмнө мэдэгдэнэ.",
+          "Хугацаагүй түрээсийн гэрээг зөвхөн 3 жил өнгөрсний дараа л цуцална.",
+          "Түрээсийн байрыг хүссэн үедээ 24 цагийн өмнө хэлээд чөлөөлүүлж болно."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Түрээсийн гэрээнд дуусах хугацаа бичээгүй бол байрны эзэн ч, түрээслэгч ч гэнэт нүүлгэхгүйгээр 3 сарын өмнө урьдчилан хэлэх ёстой."
+      },
+      {
+        source: "Хөдөлмөрийн тухай хууль • Туршилтын хугацаа",
+        legal: "Ажлын байранд тавигдах шаардлагыг хангах эсэхийг шалгах зорилгоор гурван сар хүртэл хугацаагаар туршилтын хугацаа хэрэглэж болно.",
+        options: [
+          "Шинэ ажилтныг хамгийн ихдээ 3 сар хүртэл туршиж болох ба энэ хугацаанд цалин авна.",
+          "Туршилтын хугацаанд ажилтан цалингүй ажиллах нь хууль ёсны жишиг юм.",
+          "Туршилтын хугацаа заавал 6 сар байх ёстой."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: ‘Эхний сар цалингүй туршина’ гэдэг нь буруу ойлголт. Туршилтын хугацаа дээд тал нь 3 сар байх бөгөөд хөдөлмөрийн гэрээтэй, цалинтай ажиллана."
+      },
+      {
+        source: "Хэрэглэгчийн эрх • Гологдол бараа",
+        legal: "Бараа шаардлага хангаагүй бол гэрээг цуцалж төлсөн үнээ буцаан авах эсвэл доголдолгүй бараагаар солиулах эрхтэй.",
+        options: [
+          "Эвдэрхий бараа авсан бол дэлгүүрийн ‘Буцаахгүй’ гэдэг бичгээс үл хамааран буцааж эсвэл солиулж болно.",
+          "Дэлгүүр ‘Бараа буцаахгүй’ гэсэн бол эвдэрхий байсан ч заавал авч үлдэнэ.",
+          "Зөвхөн бэлэн мөнгөөр авсан барааг л буцаах эрхтэй."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Дэлгүүрийн дотоод журам эсвэл самбарын бичиг хуулиас дээгүүр гарахгүй. Бараа гологдолтой бол буцаах, солиулах эрх иргэнд бий."
+      },
+      {
+        source: "Иргэний хууль • Дэнчин",
+        legal: "Дэнчин өгсөн тал үүргээ гүйцэтгээгүй бол дэнчин нөгөө талд үлдэнэ; авсан тал зөрчвөл хоёр дахин төлнө.",
+        options: [
+          "Дэнчин өгсөн хүн больбол мөнгөө алдана; харин авсан хүн больбол 2 нугалж өгнө.",
+          "Дэнчин гэдэг нь хэзээ ч буцааж авдаггүй зөвхөн татвар юм.",
+          "Хэн ч гэрээгээ биелүүлээгүй бол дэнчинг хувааж авна."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Гэрээ хийхээр өгсөн мөнгийг ‘дэнчин’ гэж тохирсон бол таны буруугаас болвол үлдэнэ, нөгөө талын буруугаас болвол 2 дахин буцааж төлнө."
+      },
+      {
+        source: "Зөрчлийн тухай хууль • Гүтгэх",
+        legal: "Хүний нэр төр, алдар хүндийг гутаан доромжилсон худал мэдээллийг нийтэд дэлгэсэн бол торгох шийтгэл оногдуулна.",
+        options: [
+          "Нотлох баримтгүйгээр сошиал дээр хэн нэгнийг гүтгэж бичвэл хариуцлага хүлээнэ.",
+          "Худал мэдээлэл ч гэсэн өөрийн пэйж дээр бичсэн бол ямар ч хариуцлагагүй.",
+          "Зөвхөн хэвлэл мэдээллийн хэрэгсэлд гарсан тохиолдолд л гүтгэлэг болно."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Сошиал орчинд баримтгүйгээр хүний нэр хүндэд халдаж, худал зүйл бичих нь хуулийн хариуцлагатай."
+      },
+      {
+        source: "Иргэний хууль • Өв залгамжлал",
+        legal: "Өвлөгч нь өвлүүлэгчийн эд хөрөнгө болон үүргийг өвлөн авсан эд хөрөнгийн хэмжээнд хариуцна.",
+        options: [
+          "Өвлөж авсан хөрөнгийн үнээс давсан өрийг өөрийн халааснаас нэмж төлөхгүй.",
+          "Талийгаачийн бүх өрийг өвлөгч өөрийн цалин, байрнаас заавал бүрэн төлнө.",
+          "Өв залгамжлахад өр огт шилжихгүй, зөвхөн ашиг л шилжинэ."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Жишээ нь 50 саяын байр өвлөөд 65 саяын зээлтэй байсан бол өвлөгч зөвхөн авсан хөрөнгийн хэмжээнд л хариуцна."
+      },
+      {
+        source: "Иргэний хууль • Гэрээний стандарт нөхцөл",
+        legal: "Гэрээний стандарт нөхцөл нь нөгөө талд илт хохиролтой, шударга ёсны зарчимд харшилсан бол хүчингүй байна.",
+        options: [
+          "Бэлэн гэрээний жижиг үсэгт нуусан, хэрэглэгчийг илт шулсан заалт хүчингүй байж болно.",
+          "Гэрээнд гарын үсэг зурсан л бол ямар ч шударга бус заалт заавал хүчинтэй.",
+          "Стандарт нөхцөл гэдэг нь зөвхөн төрийн байгууллагын гэрээнд хамаарна."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Компанийн бэлэн гэрээнд шударга ёсонд илт харш, нэг талыг хэт хохироосон заалт байвал хуулийн дагуу маргаж хүчингүй болгох үндэслэлтэй."
+      },
+      {
+        source: "Зөрчлийн тухай хууль • Амгалан тайван байдал",
+        legal: "Шөнийн цагаар оршин суугчдын амгалан тайван байдлыг алдагдуулсан бол хуульд заасан хариуцлага хүлээлгэнэ.",
+        options: [
+          "Шөнийн цагаар хөршүүдээ амраахгүй чанга чимээ гаргавал зөрчил болно.",
+          "Өөрийн гэртээ байгаа тул шөнө дунд ч хөгжим чанга тавих бүрэн эрхтэй.",
+          "Зөвхөн барилгын компани л шөнийн чимээнд хариуцлага хүлээнэ."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Өөрийн орон сууц ч гэсэн бусдын амрах, унтах эрхийг хөндөхгүй байх хязгаартай."
+      },
+      {
+        source: "Хөдөлмөрийн тухай хууль • Ажлаас чөлөөлөх",
+        legal: "Ажил олгогчийн санаачилгаар гэрээ цуцлахдаа үндэслэлийг зааж, хуульд заасан хугацааны өмнө мэдэгдэнэ.",
+        options: [
+          "Шалтгаангүйгээр эсвэл журам зөрчиж шууд халсан бол хууль бус байж болзошгүй.",
+          "Удирдлага хүссэн цагтаа шалтгаан хэлэлгүйгээр шууд ажлаас халж болно.",
+          "Ажилтан өөрөө хүсээгүй бол хэзээ ч ажлаас халах боломжгүй."
+        ],
+        correct: 0,
+        plain: "Энгийн хэлээр: Ажлаас халах нь тодорхой хууль зүйн үндэслэл, журамтай байх ёстой бөгөөд зөрчигдвөл эрхээ хамгаалах боломжтой."
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+    let answered = false;
+
+    const cardEl = document.getElementById("game-card");
+    const counterEl = document.getElementById("counter");
+    const scoreEl = document.getElementById("score");
+    const progressEl = document.getElementById("progress");
+
+    function renderCase() {
+      answered = false;
+      const item = CASES[index];
+      counterEl.textContent = `Кейс ${index + 1} / ${CASES.length}`;
+      scoreEl.textContent = `${score} оноо`;
+      progressEl.style.width = `${(index / CASES.length) * 100}%`;
+
+      cardEl.innerHTML = `
+        <span class="eyebrow">${item.source}</span>
+        <div class="quote-box">
+          <p class="quote-text">“${item.legal}”</p>
+        </div>
+        <p class="prompt">Өдөр тутмын энгийн ярианы хэлэнд аль нь хамгийн зөв буух вэ?</p>
+        <div class="options">
+          ${item.options.map((opt, i) => `
+            <button class="option-btn" data-idx="${i}">${opt}</button>
+          `).join("")}
+        </div>
+        <div class="feedback" id="feedback">
+          <div class="verdict" id="verdict"></div>
+          <p class="explain" id="explain"></p>
+          <button class="next-btn" id="next-btn">${index === CASES.length - 1 ? "Үр дүн харах" : "Дараагийн кейс"}</button>
+        </div>
+      `;
+
+      document.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleSelect(Number(btn.dataset.idx)));
+      });
+    }
+
+    function handleSelect(chosen) {
+      if (answered) return;
+      answered = true;
+
+      const item = CASES[index];
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach((b) => (b.disabled = true));
+
+      const verdictEl = document.getElementById("verdict");
+      const explainEl = document.getElementById("explain");
+      const feedbackEl = document.getElementById("feedback");
+
+      if (chosen === item.correct) {
+        score += 100;
+        scoreEl.textContent = `${score} оноо`;
+        buttons[chosen].classList.add("correct");
+        verdictEl.textContent = "Зөв оллоо (+100 оноо)";
+        verdictEl.className = "verdict ok";
+      } else {
+        buttons[chosen].classList.add("wrong");
+        buttons[item.correct].classList.add("correct");
+        verdictEl.textContent = "Энэ хувилбар ялимгүй зөрүүтэй";
+        verdictEl.className = "verdict bad";
+      }
+
+      explainEl.textContent = item.plain;
+      feedbackEl.classList.add("show");
+
+      document.getElementById("next-btn").addEventListener("click", () => {
+        index += 1;
+        if (index < CASES.length) {
+          renderCase();
+        } else {
+          renderSummary();
+        }
+      });
+    }
+
+    function renderSummary() {
+      progressEl.style.width = "100%";
+      counterEl.textContent = `Дууссан`;
+
+      let rank = "Анхан шатны уншигч";
+      if (score >= 800) rank = "Хуулийн хэлний гярхай орчуулагч";
+      else if (score >= 500) rank = "Эрхээ хамгаалагч";
+
+      cardEl.innerHTML = `
+        <span class="eyebrow">Тоглоомын дүн</span>
+        <h2 class="summary-title">10 кейсийг амжилттай дуусгалаа</h2>
+        <div class="summary-score">${score} / ${CASES.length * 100} оноо</div>
+        <p class="explain">Таны зэрэглэл: <strong>${rank}</strong>. Хуулийн албан хэллэгийг энгийн утгаар нь ойлгож сурснаар гэрээ, эрх зүйн маргааны эрсдэлийг эрт таних боломжтой.</p>
+        <button class="next-btn" id="restart-btn">Дахин тоглох</button>
+      `;
+
+      document.getElementById("restart-btn").addEventListener("click", () => {
+        index = 0;
+        score = 0;
+        renderCase();
+      });
+    }
+
+    renderCase();
+  </script>
+</body>
+</html>
